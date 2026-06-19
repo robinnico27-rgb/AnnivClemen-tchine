@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joyeux Anniversaire 🎂</title>
+
+  <!-- Bibliothèque QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* =============================================
+       PALETTE & TYPOGRAPHIE
+       ============================================= */
+    :root {
+      --rose:       #D4526A;
+      --rose-light: #FAE8EC;
+      --rose-dark:  #9C2E46;
+      --gold:       #C9983A;
+      --gold-light: #FDF4E3;
+      --cream:      #FDF9F5;
+      --text:       #2A2020;
+      --muted:      #8A7070;
+      --radius:     16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* =============================================
+       CARTE PRINCIPALE
+       ============================================= */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 2px 32px rgba(180,80,100,0.10);
+      border: 1px solid rgba(212,82,106,0.12);
+    }
+
+    /* =============================================
+       EN-TÊTE
+       ============================================= */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header .tag {
+      display: inline-block;
+      font-family: 'Georgia', serif;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--rose);
+      background: var(--rose-light);
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: normal;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* =============================================
+       BARRE DE PROGRESSION
+       ============================================= */
+    .progress-wrap {
+      margin-bottom: 2rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: 'Arial', sans-serif;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--rose-light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--rose);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* =============================================
+       QUESTION
+       ============================================= */
+    .question-block {
+      margin-bottom: 1.75rem;
+    }
+
+    .question-number {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-family: 'Arial', sans-serif;
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    /* =============================================
+       OPTIONS DE RÉPONSE
+       ============================================= */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid rgba(212,82,106,0.2);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+      text-align: left;
+      font-size: 0.95rem;
+      font-family: 'Georgia', serif;
+      color: var(--text);
+    }
+
+    .option:hover {
+      border-color: var(--rose);
+      background: var(--rose-light);
+    }
+
+    .option .bullet {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(212,82,106,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-family: 'Arial', sans-serif;
+      color: var(--rose);
+      flex-shrink: 0;
+      font-weight: bold;
+    }
+
+    /* État : bonne réponse */
+    .option.correct {
+      border-color: #5A9E6F;
+      background: #EEF7F1;
+      animation: pop 0.3s ease;
+    }
+    .option.correct .bullet {
+      background: #5A9E6F;
+      border-color: #5A9E6F;
+      color: #fff;
+    }
+
+    /* État : mauvaise réponse */
+    .option.wrong {
+      border-color: var(--rose-dark);
+      background: var(--rose-light);
+      opacity: 0.7;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* =============================================
+       FEEDBACK INLINE
+       ============================================= */
+    .feedback {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+    .feedback.good {
+      background: #EEF7F1;
+      color: #2E6B44;
+      border-left: 3px solid #5A9E6F;
+    }
+    .feedback.bad {
+      background: var(--rose-light);
+      color: var(--rose-dark);
+      border-left: 3px solid var(--rose);
+    }
+
+    /* =============================================
+       IMAGE APRÈS BONNE RÉPONSE
+       ============================================= */
+    .feedback-image-wrap {
+      display: none;
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212,82,106,0.15);
+    }
+    .feedback-image-wrap img {
+      width: 100%;
+      display: block;
+      max-height: 260px;
+      object-fit: cover;
+    }
+    .feedback-image-wrap .img-caption {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 12px;
+      background: var(--rose-light);
+    }
+
+    /* =============================================
+       BOUTON SUIVANT
+       ============================================= */
+    .btn-next {
+      display: none;
+      width: 100%;
+      padding: 14px;
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      cursor: pointer;
+      transition: background 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .btn-next:hover { background: var(--rose-dark); }
+
+    /* =============================================
+       ÉCRAN DE SURPRISE FINALE
+       ============================================= */
+    #surprise-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .confetti-row {
+      font-size: 2rem;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.1em;
+    }
+
+    #surprise-screen h2 {
+      font-size: 1.75rem;
+      font-weight: normal;
+      color: var(--rose);
+      margin-bottom: 0.75rem;
+    }
+
+    #surprise-screen .surprise-msg {
+      font-size: 1.05rem;
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .surprise-box {
+      background: var(--gold-light);
+      border: 1.5px dashed var(--gold);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .surprise-box .label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-family: 'Arial', sans-serif;
+      margin-bottom: 0.5rem;
+    }
+
+    /* =============================================
+       PAGE QR CODE (séparée, pour impression)
+       ============================================= */
+    #qr-page {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--cream);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    #qr-page h2 {
+      font-size: 1.5rem;
+      font-weight: normal;
+      color: var(--rose);
+    }
+
+    #qr-page p {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+    #qrcode {
+      padding: 16px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid rgba(212,82,106,0.2);
+      display: inline-block;
+    }
+
+    .btn-print {
+      padding: 12px 28px;
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      font-size: 0.95rem;
+      font-family: 'Georgia', serif;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: var(--rose-dark); }
+
+    .btn-close-qr {
+      padding: 10px 20px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-family: 'Georgia', serif;
+      cursor: pointer;
+    }
+
+    @media print {
+      body > * { display: none !important; }
+      #qr-page { display: flex !important; position: static; }
+      .btn-print, .btn-close-qr { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.75rem 1.25rem; }
+      .header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================
+     PAGE QR CODE (affichée via le bouton en bas)
+     ================================================ -->
+<div id="qr-page">
+  <h2>Scanne-moi ce bon gros Q (R code)</h2>
+  <div id="qrcode"></div>
+  <button class="btn-print" onclick="window.print()">🖨 Imprimer le QR code</button>
+  <button class="btn-close-qr" onclick="closeQR()">← Retour</button>
+</div>
+
+<!-- ================================================
+     CARTE PRINCIPALE DU QUIZ
+     ================================================ -->
+<div class="card" id="quiz-card">
+
+  <!-- EN-TÊTE -->
+  <div class="header">
+    <div class="tag">Joyeux anniversaire</div>
+    <!-- ✏️ MODIFIE le prénom ici -->
+    <h1>Un quiz rien que pour toi, <em>MA GROSSE POULE</em> 💕</h1>
+    <!-- ✏️ MODIFIE le sous-titre si tu veux -->
+    <p>Réponds correctement à toutes les questions pour découvrir ta surprise…</p>
+  </div>
+
+  <!-- BARRE DE PROGRESSION -->
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progress-label">Question 1 sur 5</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- QUESTION + OPTIONS -->
+  <div id="quiz-content">
+    <div class="question-block">
+      <div class="question-number" id="q-number">Question 1</div>
+      <p class="question-text" id="q-text">Chargement…</p>
+    </div>
+
+    <div class="options" id="options-list"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <!-- Image affichée après une bonne réponse -->
+    <div class="feedback-image-wrap" id="feedback-image-wrap">
+      <img id="feedback-image" src="" alt="" />
+      <div class="img-caption" id="feedback-image-caption"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+      Question suivante →
+    </button>
+  </div>
+
+  <!-- ÉCRAN DE SURPRISE (affiché à la fin) -->
+  <div id="surprise-screen">
+    <div class="confetti-row">🎉 🎂 🎊</div>
+    <!-- ✏️ MODIFIE le titre de la surprise -->
+    <h2>Tu as mérité ta surprise !</h2>
+    <!-- ✏️ MODIFIE le message d'intro -->
+    <p class="surprise-msg">
+      Putaing ti es vraiment un tchigre 🥰<br>
+      Voilà ce que je t'ai réservé pour ton anniversaire :
+    </p>
+
+    <!-- ✏️ MODIFIE le contenu de la surprise -->
+    <div class="surprise-box">
+      <div class="label">🎁 Ta surprise</div>
+      2 places pour aller voir<br>
+      <strong>« Julien Santini »</strong><br>
+      le <strong>16 Janvier 2027</strong> à <strong>Bordeaux (Femina)</strong> 🎭
+    </div>
+
+    <!-- ✏️ MODIFIE le mot de fin -->
+    <p class="surprise-msg" style="font-style:italic; color:var(--muted);">
+      « PMaintenant, range moi ce téléphone que je te montre ma bite. »
+    </p>
+  </div>
+
+  <!-- BOUTON POUR AFFICHER / IMPRIMER LE QR CODE -->
+  <div style="margin-top:2rem; text-align:center; border-top:1px solid rgba(0,0,0,0.06); padding-top:1.25rem;">
+    <button onclick="openQR()"
+      style="background:none; border:none; color:var(--muted); font-size:12px;
+             font-family:'Arial',sans-serif; cursor:pointer; letter-spacing:0.08em;
+             text-transform:uppercase;">
+      📱 Afficher / imprimer le QR code
+    </button>
+  </div>
+
+</div><!-- fin .card -->
+
+
+<script>
+/* ====================================================
+   ✏️ CONFIGURATION — MODIFIE UNIQUEMENT CETTE SECTION
+   ==================================================== */
+
+// URL de cette page (pour le QR code).
+// Si tu mets en ligne (GitHub Pages, Netlify…), colle l'URL ici.
+// En local, laisse "quiz-anniversaire.html" ou mets le chemin complet.
+const URL_DU_QUIZ = "https://ton-lien.com/quiz-anniversaire.html";
+
+// ─────────────────────────────────────────────────────
+// LES QUESTIONS
+// Chaque objet contient :
+//   question      → le texte de la question
+//   options       → tableau de 3 ou 4 réponses possibles
+//   answer        → l'INDEX (0, 1, 2…) de la bonne réponse
+//   feedback      → texte affiché après la bonne réponse (facultatif)
+//   image         → URL de l'image à afficher après la bonne réponse
+//                   (facultatif — supprime la ligne si pas d'image)
+//   imageCaption  → légende sous l'image (facultatif)
+// ─────────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    question: "Quel est le tout premier mot que l'on a échangé ?",
+    options: [
+      "MA BITE",
+      "OUI",
+      "Slt sa va",
+      "Bonjour Madame"
+    ],
+    answer: 1,
+    feedback: "Bonne réponse ! Petit bonus : à propos de quel sujet ?",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Camponotus_flavomarginatus_ant.jpg/640px-Camponotus_flavomarginatus_ant.jpg", // ✏️ remplace par ton URL ou supprime cette ligne
+    imageCaption: "Notre lieu de rencontre ✨"  // ✏️ légende facultative
+  },
+  {
+    question: "Quel est le légume que je devais te faire aimer ? (Et objectivement que je n'ai pas forcément essayé de cuisiner depuis qu'on est ensemble)",
+    options: [
+      "MA BITE",
+      "Courgette",
+      "Céleri",
+      "Topinambour"
+    ],
+    answer: 2,
+    feedback: "Meuuuuuh ouiiiiii, céleri beurre salé"
+    // pas d'image pour cette question
+  },
+  {
+    question: "Quand tu avais bloqué ta serviette dans le coffre de la voiture, tu avais trouvé un forum où ils donnaient des conseils. Te rappelles tu le meilleur conseil qui avait été donné ?",
+    options: [
+      "MA BITE",
+      "Brûle la voiture",
+      "Tire cette salope",
+      "Il suffit d'ouvrir le haillon manuellement et la serviette doit venir toute seule"
+    ],
+    answer: 2,
+    feedback: "Aaaaah..on savait rire à l'époque",
+    image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80",
+    imageCaption: "Notre chanson 🎵"
+  },
+  {
+    question: "Si j'avais dû t'offrir une glace à notre premier date, quel goût aurais-je choisi pour toi ?",
+    options: [
+      "MA BITE",
+      "Concombre",
+      "Melon",
+      "Noisette"
+    ],
+    answer: 3,
+    feedback: "Ca va ? tranquille le quizz izi (zizi)"
+  },
+  {
+    question: "Quelle est la personnalité que tu voudrais le plus voir en représentation ?",
+    options: [
+      "MA BITE",
+      "Patrick Bruel",
+      "Julien Santini",
+      "Raphael Glucksmann"
+    ],
+    answer: 2,
+    feedback: "Parfait ! Et maintenant… ta surprise 🎁"
+  }
+];
+
+/* ====================================================
+   LOGIQUE DU QUIZ — ne pas modifier
+   ==================================================== */
+
+let current = 0;
+let answered = false;
+const labels = ["A", "B", "C", "D"];
+
+function renderQuestion() {
+  answered = false;
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+
+  // Progression
+  document.getElementById("progress-label").textContent =
+    `Question ${current + 1} sur ${total}`;
+  const pct = Math.round((current / total) * 100);
+  document.getElementById("progress-pct").textContent = pct + "%";
+  document.getElementById("progress-fill").style.width = pct + "%";
+
+  // Numéro et texte
+  document.getElementById("q-number").textContent = `Question ${current + 1}`;
+  document.getElementById("q-text").textContent = q.question;
+
+  // Options
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="bullet">${labels[i]}</span> ${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    list.appendChild(btn);
+  });
+
+  // Reset feedback + bouton + image
+  const fb = document.getElementById("feedback");
+  fb.style.display = "none";
+  fb.className = "feedback";
+  fb.textContent = "";
+  document.getElementById("feedback-image-wrap").style.display = "none";
+  document.getElementById("feedback-image").src = "";
+  document.getElementById("btn-next").style.display = "none";
+}
+
+function selectAnswer(index) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[current];
+  const options = document.querySelectorAll(".option");
+  const fb = document.getElementById("feedback");
+
+  options.forEach(o => o.style.pointerEvents = "none");
+
+  if (index === q.answer) {
+    options[index].classList.add("correct");
+    options[index].querySelector(".bullet").textContent = "✓";
+    fb.className = "feedback good";
+    fb.textContent = q.feedback || "Bonne réponse ! 🎉";
+    fb.style.display = "block";
+
+    // Afficher l'image si elle existe
+    if (q.image) {
+      const imgWrap = document.getElementById("feedback-image-wrap");
+      const img = document.getElementById("feedback-image");
+      const caption = document.getElementById("feedback-image-caption");
+      img.src = q.image;
+      img.alt = q.imageCaption || "";
+      caption.textContent = q.imageCaption || "";
+      caption.style.display = q.imageCaption ? "block" : "none";
+      imgWrap.style.display = "block";
+    }
+
+    const isLast = current === QUESTIONS.length - 1;
+    const btn = document.getElementById("btn-next");
+    btn.style.display = "block";
+    btn.textContent = isLast ? "Découvrir ma surprise 🎁" : "Question suivante →";
+  } else {
+    options[index].classList.add("wrong");
+    fb.className = "feedback bad";
+    fb.textContent = "Pas tout à fait… Essaie encore ! 💪";
+    fb.style.display = "block";
+
+    // Réactive les boutons après un court délai, sauf celui déjà cliqué
+    setTimeout(() => {
+      options.forEach((o, i) => {
+        if (i !== index) o.style.pointerEvents = "auto";
+      });
+      answered = false; // autorise un nouveau clic
+    }, 600);
+  }
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= QUESTIONS.length) {
+    showSurprise();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showSurprise() {
+  document.getElementById("quiz-content").style.display = "none";
+  document.getElementById("surprise-screen").style.display = "block";
+  document.querySelector(".progress-wrap").style.display = "none";
+  document.getElementById("progress-fill").style.width = "100%";
+
+  // Confetti léger via emoji aléatoires
+  const emojis = ["🎉","🎊","🎈","💕","✨","🌹","🥂"];
+  let row = "";
+  for (let i = 0; i < 7; i++) row += emojis[Math.floor(Math.random()*emojis.length)] + " ";
+  document.querySelector(".confetti-row").textContent = row;
+}
+
+/* ====================================================
+   QR CODE
+   ==================================================== */
+let qrGenerated = false;
+
+function openQR() {
+  const page = document.getElementById("qr-page");
+  page.style.display = "flex";
+  if (!qrGenerated) {
+    new QRCode(document.getElementById("qrcode"), {
+      text: URL_DU_QUIZ,
+      width: 220,
+      height: 220,
+      colorDark: "#2A2020",
+      colorLight: "#FFFFFF",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+    qrGenerated = true;
+  }
+}
+
+function closeQR() {
+  document.getElementById("qr-page").style.display = "none";
+}
+
+// Démarrage
+renderQuestion();
+</script>
+</body>
+</html>
